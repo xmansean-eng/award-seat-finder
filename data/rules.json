@@ -1,0 +1,31 @@
+{
+  "updated": "2026-12-29",
+  "source": "https://slightlysweets.com/virginatlantic/",
+  "tiers": [
+    [500, 5500, 9000, 14500],
+    [1000, 7000, 12500, 15500],
+    [1500, 10000, 16000, 21500],
+    [2250, 11500, 22000, 35500],
+    [3000, 15000, 26500, 40000],
+    [4000, 20500, 37500, 60000],
+    [5000, 25500, 47500, 75000],
+    [6000, 31500, 57500, 85000],
+    [7000, 37000, 70000, 100000],
+    [12000, 50000, 95000, 140000]
+  ],
+  "chartAirlines": {
+    "CI": ["華航", "phone"],
+    "MU": ["東航", "phone"],
+    "GA": ["印尼鷹航", "phone"],
+    "KE": ["大韓", "web"],
+    "VN": ["越南航空", "web"],
+    "MF": ["廈門航空", "web"]
+  },
+  "regions": {
+    "日韓": ["NRT", "HND", "KIX", "NGO", "FUK", "CTS", "OKA", "HIJ", "TAK", "TOY", "KOJ", "KMJ", "KMI", "SDJ", "ICN", "GMP", "PUS"],
+    "東南亞": ["MNL", "CEB", "HAN", "DAD", "SGN", "KTI", "CNX", "BKK", "RGN", "PEN", "SIN", "KUL", "CGK", "DPS", "ROR"],
+    "歐洲": ["VIE", "PRG", "FRA", "AMS", "FCO", "LHR", "CDG"],
+    "北美": ["YVR", "SEA", "SFO", "LAX", "ONT", "PHX", "DFW", "JFK"],
+    "澳紐": ["BNE", "SYD", "MEL", "AKL"]
+  }
+}
