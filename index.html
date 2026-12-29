@@ -31,7 +31,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .band{background:var(--band);color:#fff;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:74px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .top h1{margin:0;font-size:19px;font-weight:600}
-.top button{min-height:44px;padding:0 14px;margin-right:-14px;border:0;background:none;color:#fff;font-size:16px}
+.top span{color:rgba(255,255,255,.75);font-size:14px}
 .lab{display:block;font-size:14px;color:rgba(255,255,255,.75);margin:10px 0 6px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .chips::-webkit-scrollbar{display:none}
@@ -76,16 +76,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .fld input,.fld select{display:block;width:100%;height:48px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:16px;-webkit-appearance:none;appearance:none;text-align:left}
 .fld input::-webkit-date-and-time-value{text-align:left}
 .fld select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) 21px,calc(100% - 13px) 21px;background-repeat:no-repeat;padding-right:32px}
-.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:18px;font-weight:600;background:#c93d1b}
-.go:disabled{opacity:.6}
-.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
 
 main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 .msg{margin:18px 0 0;border-radius:12px;padding:13px 16px;background:var(--soft)}
 .msg.warn{background:var(--warnbg);color:var(--warn)}
 .msg.bad{background:var(--badbg);color:var(--bad)}
 .msg p{margin:0}
-.msg .ghost{margin-top:10px;color:var(--ink)}
 .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 10px}
 .rh h2{margin:0;font-size:20px}
 .rh span{color:var(--mut);font-size:14px}
@@ -112,17 +108,10 @@ main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 .seat{display:inline-block;border-radius:6px;padding:1px 7px;background:var(--okbg);color:var(--ok);font-weight:600}
 .seat.low{background:var(--warnbg);color:var(--warn)}
 .seat.na{background:var(--soft);color:var(--mut);font-weight:400}
-.foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .note{margin:30px 0 0;color:var(--mut);font-size:14px}
 .note h2{font-size:16px;color:var(--ink);margin:0 0 6px}
 .note ul{margin:0;padding-left:20px}.note li{margin:4px 0}
 a{color:var(--accd)}
-dialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(20,5,15,.55)}
-dialog form{padding:18px 18px 20px;display:grid;gap:14px}
-dialog h2{margin:0;font-size:20px}
-dialog p{margin:0;font-size:14px;color:var(--mut)}
-dialog .fld input{background:var(--bg)}
 @media (min-width:600px){.route .c{font-size:54px}.chips{flex-wrap:wrap}}
 @media (max-width:359px){.route .c{font-size:36px}.route .c.sm{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -130,7 +119,7 @@ dialog .fld input{background:var(--bg)}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="top"><h1>哩程票放票查詢</h1><button type="button" id="set">設定</button></div>
+  <div class="top"><h1>哩程票放票查詢</h1><span id="fresh"></span></div>
   <span class="lab" id="lf">出發地</span>
   <div class="chips" id="from" role="group" aria-labelledby="lf"></div>
   <label class="lab" for="to">目的地</label>
@@ -143,41 +132,33 @@ dialog .fld input{background:var(--bg)}
     <div class="seg" id="cab" role="group" aria-label="艙等"></div>
     <div class="two">
       <label class="fld">最早出發日<input type="date" id="d1"></label>
-      <label class="fld">查詢範圍<select id="span"><option value="30">30 天</option><option value="60">60 天</option><option value="120">120 天</option><option value="330">330 天</option></select></label>
+      <label class="fld">最晚出發日<input type="date" id="d2"></label>
     </div>
     <label class="fld">至少要有幾個位子<select id="pax"></select></label>
-    <button type="button" class="go" id="go">查放票</button>
   </section>
   <div id="out" aria-live="polite"></div>
   <section class="note">
     <h2>點數怎麼算</h2>
     <ul>
       <li>單程、每人，稅費另計。用機場間大圓距離對照<a id="src" href="https://slightlysweets.com/virginatlantic/">維珍兌換華航與天合聯盟的級距表</a>。</li>
-      <li>標示「維珍有位」的，點數直接來自維珍；其餘是 Flying Blue 有位，要向維珍確認。</li>
-      <li>華航、東航、印尼鷹航找維珍客服開票；大韓、越航、廈航可在維珍官網訂。</li>
-      <li>法航、荷航另用分區表計價，只在維珍本身有位時列出。</li>
+      <li>「維珍有位」是維珍本身查得到，點數直接用維珍的報價，可在維珍官網訂。</li>
+      <li>「找維珍客服」是華航、東航或印尼鷹航放給 Flying Blue 的位子，維珍官網查不到，要請客服確認。</li>
+      <li>只列直飛、60 天內出發。捷星、日航等班機維珍點數換不了，不會列出。</li>
     </ul>
-    <p>放票資料來自 <a href="https://seats.aero">seats.aero</a>，是快取，可能已被訂走。<span id="upd"></span></p>
+    <p>放票資料來自 <a href="https://seats.aero">seats.aero</a>，每 4 小時自動更新。這是快取，可能已被訂走。想馬上更新，可到 <a href="https://github.com/xmansean-eng/award-seat-finder/actions/workflows/update.yml">GitHub</a> 按 Run workflow。</p>
+    <p id="upd"></p>
   </section>
 </main>
-
-<dialog id="dlg" aria-labelledby="dt"><form id="sf">
-  <h2 id="dt">設定</h2>
-  <label class="fld">seats.aero API 金鑰<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pro_…"></label>
-  <p>需要 seats.aero Pro。金鑰只存在這台裝置的瀏覽器。</p>
-  <label class="fld">轉接程式網址<input id="proxy" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>
-  <p>你自己部署的 Cloudflare Worker，步驟在 <a href="https://github.com/xmansean-eng/award-seat-finder#readme">GitHub 說明</a>。</p>
-  <div class="two"><button type="button" class="ghost" id="cancel">取消</button><button type="submit" class="go" style="min-height:48px;font-size:16px">儲存</button></div>
-</form></dialog>
 
 <script>
 (function(){
 "use strict";
-var $=function(i){return document.getElementById(i)},A,R,CFG={proxy:""},res=null,busy=false,seq=0;
+var $=function(i){return document.getElementById(i)},A,R,DB;
 var ORI=[["TPE","桃園"],["TSA","松山"],["TPE,TSA","台北兩場"],["KHH","高雄"],["RMQ","台中"]];
 var CAB={Y:["經濟艙",1,"economy"],W:["豪經艙",2,"premium"],J:["商務艙",3,"business"]};
 var WD="日一二三四五六";
-var st={from:"TPE",to:"KIX",cab:"Y",span:60,pax:1,d1:""};
+var LIVE="https://raw.githubusercontent.com/xmansean-eng/award-seat-finder/data/avail.json";
+var st={from:"TPE",to:"日韓",cab:"Y",pax:1,d1:"",d2:""};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function num(n){return Number(n).toLocaleString("en-US")}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -215,17 +196,15 @@ function controls(){
   var o=ORI.slice();if(!o.some(function(x){return x[0]===st.from}))o.unshift([st.from,nm(st.from)]);
   seg($("from"),o,st.from,function(v){st.from=v;changed()});
   seg($("reg"),Object.keys(R.regions).map(function(k){return[k,k]}),st.to,function(v){st.to=v;changed()});
-  seg($("cab"),Object.keys(CAB).map(function(k){return[k,CAB[k][0]]}),st.cab,function(v){st.cab=v;save();controls();pass();results()});
+  seg($("cab"),Object.keys(CAB).map(function(k){return[k,CAB[k][0]]}),st.cab,function(v){st.cab=v;changed()});
   $("to").value=isReg()?"":nm(st.to)+" "+st.to;$("clr").hidden=isReg();
-  $("d1").min=today();$("d1").value=st.d1;$("span").value=st.span;$("pax").value=st.pax;
+  ["d1","d2"].forEach(function(k){$(k).min=today();$(k).max=DB.to;$(k).value=st[k]});$("pax").value=st.pax;
 }
 function pass(){
   var o=oris(),c=CAB[st.cab],h;
   var left='<div><div class="n c'+(o.length>1?" sm":"")+'">'+o.map(esc).join("<br>")+'</div><small>'+esc(o.length>1?"台北":nm(o[0]))+"</small></div>";
   if(isReg()){
-    var L=dests().map(function(d){return[d,pts(o[0],d,st.cab)]}).sort(function(a,b){return a[1]-b[1]});
-    h='<div class="route">'+left+'<span></span><div class="r"><div class="n c sm" style="font-size:30px">'+esc(st.to)+"</div><small>"+L.length+" 個城市</small></div></div><div class=\"perf\"></div><div class=\"fare\"><p style=\"margin:0\">"+c[0]+'單程點數</p><ul class="plist">'+
-      L.map(function(x){return '<li><button type="button" data-to="'+x[0]+'"><span>'+esc(nm(x[0]))+'</span><span class="n">'+num(x[1])+"</span></button></li>"}).join("")+"</ul></div>";
+    h='<div class="route">'+left+'<span></span><div class="r"><div class="n c sm" style="font-size:30px">'+esc(st.to)+"</div><small>"+dests().length+" 個城市</small></div></div>";
   }else{
     var ms=o.map(function(x){return miles(x,st.to)}),m=ms[0],p=pts(o[0],st.to,st.cab),oth=Object.keys(CAB).filter(function(k){return k!==st.cab}),e=edge(m);
     h='<div class="route">'+left+'<button type="button" id="swap" aria-label="對調出發地與目的地"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13M12.500 3.500 16 7M17 13H4M7.500 9.500 4 13l3.500 3.500"/></svg></button><div class="r"><div class="n c">'+esc(st.to)+"</div><small>"+esc(nm(st.to))+'</small></div></div><div class="perf"></div><div class="fare">'+
@@ -235,7 +214,7 @@ function pass(){
   $("pass").innerHTML=h;
   var s=$("swap");if(s)s.onclick=function(){var f=oris()[0];st.from=st.to;st.to=f;changed()};
 }
-$("pass").addEventListener("click",function(e){var b=e.target.closest("[data-to]");if(b){st.to=b.getAttribute("data-to");changed();window.scrollTo(0,0)}});
+$("out").addEventListener("click",function(e){var b=e.target.closest("[data-to]");if(b){st.to=b.getAttribute("data-to");changed();window.scrollTo(0,0)}});
 
 /* 目的地建議 */
 function main(c){return Object.keys(R.regions).some(function(k){return R.regions[k].indexOf(c)>=0})?1:0}
@@ -257,126 +236,57 @@ $("sug").addEventListener("pointerdown",function(e){e.preventDefault()});
 $("sug").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(b)pick(b.getAttribute("data-c"))});
 $("clr").addEventListener("click",function(){$("to").value="";sug();$("to").focus()});
 
-/* 查詢 */
-function conf(){return{key:store("asf-key")||"",proxy:(store("asf-proxy")||CFG.proxy||"").replace(/\/+$/,"")}}
-var ERR={401:"金鑰無效，請到設定重新貼上。",403:"沒有權限使用 API，請確認 Pro 方案與轉接程式的網址設定。",429:"今天的查詢額度用完了，台灣時間早上 8 點重置。"};
-function call(path,opt){
-  var c=conf();opt=opt||{};opt.headers=Object.assign({"Partner-Authorization":c.key},opt.headers||{});
-  return fetch(c.proxy+path,opt).then(function(r){
-    var q=r.headers.get("X-RateLimit-Remaining");
-    if(!r.ok)throw new Error(ERR[r.status]||"seats.aero 回應錯誤（"+r.status+"），稍後再試。");
-    return r.json().then(function(j){return{j:j,q:q}})},function(){throw new Error("連不到轉接程式，請檢查網路與設定裡的網址。")});
+/* 放票資料列：[出發,目的地,日期,艙等,班號,剩餘位,維珍點數或0,維珍有位,抓取時間(秒),起飛] */
+function pickRows(){
+  var o=oris(),d=dests();
+  return DB.rows.filter(function(r){return o.indexOf(r[0])>=0&&d.indexOf(r[1])>=0&&r[2]>=st.d1&&r[2]<=st.d2}).map(function(r){
+    return{o:r[0],d:r[1],date:r[2],cab:r[3],fn:r[4],al:String(r[4]).slice(0,2),seats:+r[5]||0,p:+r[6]||pts(r[0],r[1],r[3]),v:!!r[7],at:r[8]*1000,dep:r[9]||""}});
 }
-function load(){
-  var all={},page=0,left=null,p={origin_airport:st.from,destination_airport:dests().join(","),start_date:st.d1,end_date:plus(st.d1,st.span),sources:"flyingblue,virginatlantic",only_direct_flights:"true",include_trips:"true",take:"500"};
-  function next(){
-    return call("/search?"+new URLSearchParams(p)).then(function(x){
-      var got=x.j.data||[],before=Object.keys(all).length;got.forEach(function(r){all[r.ID]=r});if(x.q!=null)left=x.q;page++;
-      var more=x.j.hasMore&&got.length;
-      if(more&&page<6){p.cursor=x.j.cursor;p.skip=String((+p.skip||0)+got.length);return next()}
-      return{rows:Object.keys(all).map(function(k){return all[k]}),left:left,cut:!!more};
-    });
-  }
-  return next();
-}
-/* 整理成：目的地 → 日期 → 班機 */
-function shape(rows){
-  var m={},C=R.chartAirlines;
-  rows.forEach(function(r){
-    var src=r.Source,rt=r.Route||{},o=rt.OriginAirport,d=rt.DestinationAirport,date=String(r.Date||"").slice(0,10);
-    if(src!=="flyingblue"&&src!=="virginatlantic"||!o||!d||!/^\d{4}-\d\d-\d\d$/.test(date))return;
-    (r.AvailabilityTrips||[]).forEach(function(t){
-      if(+t.Stops!==0)return;
-      var cab=Object.keys(CAB).find(function(k){return CAB[k][2]===String(t.Cabin||"").toLowerCase()});if(!cab)return;
-      var fn=String(t.FlightNumbers||"").trim(),al=fn.slice(0,2),v=src==="virginatlantic";
-      if(!v&&!C[al])return;
-      var k=[o,d,date,cab,fn].join("|"),x=m[k]||(m[k]={o:o,d:d,date:date,cab:cab,fn:fn,al:al,ids:[]});
-      x.ids.push(r.ID);
-      if(v||!x.v){x.seats=+t.RemainingSeats||0;x.p=v?+t.MileageCost||pts(o,d,cab):pts(o,d,cab);x.at=t.UpdatedAt||r.UpdatedAt;x.dep=String(t.DepartsAt||"").slice(11,16)}
-      if(v)x.v=true;
-    });
-  });
-  return Object.keys(m).map(function(k){return m[k]});
-}
-function ago(s){var t=Date.parse(s);if(!t)return"";var h=(Date.now()-t)/36e5;return h<1?"剛更新":h<48?Math.round(h)+" 小時前":Math.round(h/24)+" 天前"}
+function ago(t){if(!t)return"";var h=(Date.now()-t)/36e5;return h<1?"剛更新":h<48?Math.round(h)+" 小時前":Math.round(h/24)+" 天前"}
 function msg(t,c,extra){return '<div class="msg '+(c||"")+'"><p>'+t+"</p>"+(extra||"")+"</div>"}
 
-function run(){
-  if(busy)return;var c=conf();
-  if(!c.key||!c.proxy){res=null;$("out").innerHTML=msg("查即時放票要先到設定填 seats.aero 金鑰與轉接程式網址。上面的點數不用設定就能看。","warn",'<button type="button" class="ghost" data-a="set">開啟設定</button> <button type="button" class="ghost" data-a="demo">先看示範畫面</button>');return}
-  busy=true;var my=++seq;$("go").disabled=true;$("go").textContent="查詢中…";$("out").innerHTML="";
-  return load().then(function(x){if(my!==seq)return;res={rows:shape(x.rows),left:x.left,cut:x.cut,t:new Date()};results()})
-    .catch(function(e){if(my!==seq)return;res=null;$("out").innerHTML=msg(esc(e.message),"bad")})
-    .then(function(){busy=false;$("go").disabled=false;$("go").textContent=res?"重新查詢":"查放票"});
-}
 function results(){
-  if(!res)return;
-  var L=res.rows.filter(function(x){return x.cab===st.cab&&(st.pax<2||x.seats===0||x.seats>=st.pax)}),g={},h="";
+  var all=pickRows(),L=all.filter(function(x){return x.cab===st.cab&&(st.pax<2||x.seats===0||x.seats>=st.pax)}),g={},h="";
   L.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.dep<b.dep?-1:1});
   L.forEach(function(x){(g[x.d]=g[x.d]||[]).push(x)});
   var ks=Object.keys(g).sort(function(a,b){return Math.min.apply(0,g[a].map(function(x){return x.p}))-Math.min.apply(0,g[b].map(function(x){return x.p}))});
-  if(res.demo)h+=msg("這是示範畫面，日期、班次與機位都是假的。","warn");
-  h+='<div class="rh"><h2>'+(ks.length?(isReg()?ks.length+" 個目的地有位":"有位的日期"):"沒有查到直飛位")+"</h2><span>"+(res.left!=null?"今日剩 "+esc(num(res.left))+" 次查詢":"")+"</span></div>";
-  if(!ks.length){var o=Object.keys(CAB).filter(function(k){return k!==st.cab&&res.rows.some(function(x){return x.cab===k})});
-    h+=msg(o.length?"這段期間的"+CAB[st.cab][0]+"沒有符合的位子，但"+o.map(function(k){return CAB[k][0]}).join("、")+"有。":"可以放寬日期範圍、減少人數，或換個目的地。seats.aero 沒有追蹤的航線也會查不到。")}
+  h+='<div class="rh"><h2>'+(ks.length?(isReg()?ks.length+" 個目的地有"+CAB[st.cab][0]+"位子":CAB[st.cab][0]+"有位的日期"):"沒有查到直飛位")+"</h2><span>直飛</span></div>";
+  if(!ks.length){
+    var known=oris().concat(dests()).every(function(c){return R.origins.indexOf(c)>=0||Object.keys(R.regions).some(function(k){return R.regions[k].indexOf(c)>=0})})&&oris().concat(dests()).some(function(c){return R.origins.indexOf(c)>=0});
+    var o=Object.keys(CAB).filter(function(k){return k!==st.cab&&all.some(function(x){return x.cab===k})});
+    h+=msg(!known?"這條航線不在自動更新的範圍，只能看點數。自動更新的是台灣往返日韓、東南亞、歐洲、北美與澳紐的主要城市。":o.length?"這段期間"+CAB[st.cab][0]+"沒有符合的位子，但"+o.map(function(k){return CAB[k][0]}).join("、")+"有。":"可以放寬日期、減少人數，或換個目的地。");
+  }
   h+=ks.map(function(d){
     var l=g[d],days={},mon="";l.forEach(function(x){(days[x.date]=days[x.date]||[]).push(x)});
     var dk=Object.keys(days),mp=Math.min.apply(0,l.map(function(x){return x.p}));
     var b=dk.map(function(k){var p=k.split("-"),w=new Date(+p[0],p[1]-1,+p[2]).getDay(),mk=p[0]+" 年 "+(+p[1])+" 月",s="";if(mk!==mon){s='<div class="mon">'+mk+"</div>";mon=mk}
       return s+'<div class="day"><div class="n d'+(w%6?"":" we")+'">'+(+p[1])+"/"+(+p[2])+"<small>週"+WD[w]+"</small></div><div>"+days[k].map(function(x){
-        var a=R.chartAirlines[x.al],how=x.v?"維珍有位":a&&a[1]==="phone"?"找維珍客服":"維珍官網確認";
+        var how=x.v?"維珍有位":"找維珍客服";
         return '<div class="fl"><span class="n">'+esc(x.fn)+(oris().length>1?" · "+esc(x.o):"")+(x.dep?" · "+esc(x.dep):"")+'</span><span class="n p">'+num(x.p)+'</span><span class="s"><span class="seat'+(x.seats?x.seats<3?" low":"":" na")+'">'+(x.seats?"剩 "+x.seats+(x.seats>=9?"+":"")+" 位":"位數未提供")+"</span> "+esc(ago(x.at))+'</span><span class="h">'+how+"</span></div>"}).join("")+"</div></div>"}).join("");
-    var ids=idsOf(l);
-    return '<details class="dest"'+(isReg()?"":" open")+'><summary><b>'+esc(nm(d))+" "+esc(d)+"</b><em>"+dk.length+" 天有位</em><span class=\"n\">"+num(mp)+'</span><i></i></summary>'+b+(res.demo?"":'<div class="foot"><span>重抓最多用 '+ids.length+' 次額度</span><button type="button" class="ghost" data-a="re" data-d="'+esc(d)+'">重抓最新機位</button></div>')+"</details>"}).join("");
-  if(res.cut)h+=msg("資料太多，只顯示前面一部分。請縮短日期範圍。","warn");
+    return '<details class="dest"'+(isReg()?"":" open")+'><summary><b>'+esc(nm(d))+" "+esc(d)+"</b><em>"+dk.length+" 天有位</em><span class=\"n\">"+num(mp)+'</span><i></i></summary>'+b+"</details>"}).join("");
+  if(isReg()){
+    var no=dests().filter(function(d){return!g[d]}).map(function(d){return[d,pts(oris()[0],d,st.cab)]}).sort(function(a,b){return a[1]-b[1]});
+    if(no.length)h+='<div class="rh"><h2>這段期間沒有位子</h2><span>單程點數</span></div><ul class="plist">'+no.map(function(x){return '<li><button type="button" data-to="'+x[0]+'"><span>'+esc(nm(x[0]))+'</span><span class="n">'+num(x[1])+"</span></button></li>"}).join("")+"</ul>";
+  }
   $("out").innerHTML=h;
 }
-function idsOf(l){var s={};l.forEach(function(x){x.ids.forEach(function(i){s[i]=1})});return Object.keys(s).slice(0,60)}
-/* 請 seats.aero 重新抓取這些日期，完成後再查一次 */
-function refresh(d,btn){
-  if(busy)return;busy=true;btn.disabled=true;$("go").disabled=true;
-  var body=JSON.stringify({availability_ids:idsOf(res.rows.filter(function(x){return x.d===d&&x.cab===st.cab}))}),n=0,my=seq;
-  function poll(){btn.textContent="重抓中…";return call("/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(x){
-    if(x.j.complete||++n>=12)return x.j;return new Promise(function(r){setTimeout(r,POLL)}).then(poll)})}
-  poll().then(function(){busy=false;if(my===seq)return run()},function(e){busy=false;btn.disabled=false;$("go").disabled=false;btn.textContent="重抓最新機位";var o=document.querySelector("#out .rerr");if(o)o.remove();btn.closest(".foot").insertAdjacentHTML("beforebegin",'<div class="rerr">'+msg(esc(e.message),"bad")+"</div>")});
-}
-var POLL=8000;
-function demo(){
-  var rows=[],o=oris()[0];
-  dests().forEach(function(d,i){for(var k=2;k<st.span;k+=3+(i*5+k)%7){var dt=plus(st.d1,k);
-    ["Y","W","J"].forEach(function(c,j){if((k+i+j)%(j+2)===0||c==="Y")rows.push({o:o,d:d,date:dt,cab:c,fn:"示範"+(100+i),al:"CI",ids:[],seats:(k*7+i+j)%10,p:pts(o,d,c),at:new Date().toISOString(),dep:"0"+(7+k%3)+":10"})})}});
-  res={rows:rows,left:null,t:new Date(),demo:true};results();
-}
-$("out").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a");if(a==="set")openSet();else if(a==="demo")demo();else if(a==="re")refresh(b.getAttribute("data-d"),b)});
-
 /* 狀態 */
-function save(){store("asf-st",JSON.stringify({from:st.from,to:st.to,cab:st.cab,span:st.span,pax:st.pax}));try{history.replaceState(null,"","#"+[st.from.replace(",","+"),encodeURIComponent(st.to),st.cab].join("-"))}catch(e){}}
-function changed(){seq++;busy=false;res=null;$("out").innerHTML="";$("go").disabled=false;$("go").textContent="查放票";save();controls();pass()}
+function save(){store("asf-st",JSON.stringify({from:st.from,to:st.to,cab:st.cab,pax:st.pax}));try{history.replaceState(null,"","#"+[st.from.replace(",","+"),encodeURIComponent(st.to),st.cab].join("-"))}catch(e){}}
+function changed(){save();controls();pass();results()}
 function valid(f,t,c){return f.split(",").every(function(x){return A[x]})&&(R.regions[t]||A[t])&&CAB[c]&&f!==t}
 function fromHash(){var h=location.hash.slice(1).split("-");if(h.length<2)return false;var f,t,c=h[2]||st.cab;try{f=decodeURIComponent(h[0]).replace("+",",");t=decodeURIComponent(h[1])}catch(e){return false}if(!valid(f,t,c))return false;st.from=f;st.to=t;st.cab=c;return true}
-$("d1").addEventListener("change",function(){st.d1=this.value&&this.value>=today()?this.value:today();changed()});
-$("span").addEventListener("change",function(){st.span=+this.value;changed()});
+["d1","d2"].forEach(function(k){$(k).addEventListener("change",function(){var v=this.value;if(!v)v=k==="d1"?today():DB.to;if(v<today())v=today();if(v>DB.to)v=DB.to;st[k]=v;if(st.d1>st.d2)st[k==="d1"?"d2":"d1"]=v;changed()})});
 $("pax").addEventListener("change",function(){st.pax=+this.value;save();results()});
-$("go").addEventListener("click",run);
 window.addEventListener("hashchange",function(){if(fromHash())changed()});
 
-function openSet(){$("key").value=store("asf-key")||"";$("proxy").value=store("asf-proxy")||CFG.proxy||"";$("dlg").showModal()}
-$("set").addEventListener("click",openSet);
-$("cancel").addEventListener("click",function(){$("dlg").close()});
-$("sf").addEventListener("submit",function(e){e.preventDefault();var p=$("proxy").value.trim().replace(/\/+$/,"");
-  if(p&&!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(p)){$("proxy").setCustomValidity("網址要以 https:// 開頭");$("proxy").reportValidity();return}
-  store("asf-key",$("key").value.trim());store("asf-proxy",p===CFG.proxy?"":p);$("dlg").close();if(conf().key&&conf().proxy)run()});
-$("proxy").addEventListener("input",function(){this.setCustomValidity("")});
-
 function get(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(u+" "+r.status);return r.json()})}
-Promise.all([get("data/airports.json"),get("data/rules.json"),get("config.json").catch(function(){return CFG})]).then(function(x){
-  A=x[0];R=x[1];CFG=x[2]||CFG;
+Promise.all([get("data/airports.json"),get("data/rules.json"),get(LIVE).catch(function(){return null}),get("data/avail.json")]).then(function(x){
+  A=x[0];R=x[1];DB=x[2]&&Array.isArray(x[2].rows)&&x[2].updated>x[3].updated?x[2]:x[3];if(DB.to<today())DB.to=today();
   $("pax").innerHTML=[1,2,3,4,5,6,7,8].map(function(n){return '<option value="'+n+'">'+(n===1?"1 個以上":n+" 個以上")+"</option>"}).join("");
-  $("upd").textContent="級距表整理日期："+R.updated+"。";$("src").href=R.source;
-  try{var s=JSON.parse(store("asf-st")||"{}");if(s.from&&valid(s.from,s.to,s.cab)){st.from=s.from;st.to=s.to;st.cab=s.cab;if([30,60,120,330].indexOf(+s.span)>=0)st.span=+s.span;if(+s.pax>=1&&+s.pax<=8)st.pax=+s.pax}}catch(e){}
-  st.d1=today();fromHash();controls();pass();
-  if(conf().key&&conf().proxy)run();
-  window.asf={miles:miles,pts:pts,shape:shape};
+  var ut=new Date(DB.updated);$("fresh").textContent=ago(+ut)==="剛更新"?"剛更新":ago(+ut)+"更新";$("upd").textContent="放票資料更新："+iso(ut)+" "+("0"+ut.getHours()).slice(-2)+":"+("0"+ut.getMinutes()).slice(-2)+"。級距表整理："+R.updated+"。";$("src").href=R.source;
+  try{var s=JSON.parse(store("asf-st")||"{}");if(s.from&&valid(s.from,s.to,s.cab)){st.from=s.from;st.to=s.to;st.cab=s.cab;if(+s.pax>=1&&+s.pax<=8)st.pax=+s.pax}}catch(e){}
+  st.d1=today();st.d2=DB.to;fromHash();changed();
+  window.asf={miles:miles,pts:pts};
 }).catch(function(e){$("main").innerHTML='<div class="pass" style="padding:20px">資料載入失敗（'+esc(e.message)+"），請重新整理。</div>"});
 })();
 </script>
