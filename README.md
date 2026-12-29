@@ -1,10 +1,16 @@
 # 哩程票放票查詢
 
-選出發地與目的地，看維珍 Virgin Points 的單程兌換點數、有位日期與剩餘機位。版面以 iPhone Safari 為主，電腦也能用。免金鑰、免費用。
+選哩程計畫、出發地與目的地，看單程兌換所需哩程、有位日期與剩餘機位。版面以 iPhone Safari 為主，電腦也能用。免金鑰、免費用。
+
+| 聯盟 | 哩程計畫 |
+|---|---|
+| 天合聯盟 SkyTeam | 維珍 Flying Club、法荷航 Flying Blue、達美 SkyMiles |
+| 寰宇一家 Oneworld | 國泰 亞洲萬里通、日航 JMB、阿拉斯加 Atmos Rewards、美航 AAdvantage、澳航、卡達、芬航 |
+| 星空聯盟 Star Alliance | 加航 Aeroplan、聯航 MileagePlus、LifeMiles |
 
 - 網站：GitHub Pages（`index.html`，純靜態）
-- 自動更新：GitHub Actions 每 4 小時抓一次，結果放在 `data` 分支的 `avail.json`，網頁直接讀取
-- 馬上更新：Actions → 更新放票資料 → Run workflow
+- 自動更新：GitHub Actions 每 4 小時檢查，更新過期的計畫。維珍、法荷航、亞洲萬里通約每 8 小時一次，其他每天一次。結果放在 `data` 分支，每個計畫一個檔
+- 馬上更新：Actions → 更新放票資料 → Run workflow，可指定計畫代號（見 `data/rules.json` 的 `programs`）
 
 ## 第一次設定
 
@@ -15,21 +21,18 @@
 
 ## 範圍
 
-- 出發日 60 天內、只列直飛（seats.aero 免帳號介面的上限）
-- 台灣（桃園、松山、高雄、台中）往返 `data/rules.json` 裡 `regions` 的城市；要增減城市就改這個檔
-- 其他航線仍可查距離與點數
+- 出發日 60 天內（seats.aero 免帳號介面的上限）；每個 IP 每天最多 1,000 次查詢，目前一天約 800 次
+- 多數計畫只列直飛；亞洲萬里通、日航、卡達、芬航直飛少，另列轉機 1 次
+- 台灣（桃園、松山、高雄、台中）往返 `data/rules.json` 裡 `regions` 的城市；要增減城市或計畫就改這個檔，查詢次數會跟著變
+- 長榮、新航、土航等計畫目前在公開介面沒有台灣航線的資料，所以沒有列入
 
 ## 資料與計算
 
-- 放票：[seats.aero](https://seats.aero) 的公開 MCP 介面。這是快取，可能已被訂走。
-  - 華航、東航、印尼鷹航：看 Flying Blue 有沒有位，要找維珍客服確認與開票
-  - 其他航空：直接看維珍本身有沒有位，點數用維珍的報價
-  - 執飛航空不是維珍夥伴的班機（例如捷星、日航）會排除
-- 點數：`data/rules.json`，整理自 [slightlysweets 的維珍兌換文章](https://slightlysweets.com/virginatlantic/)（2026-12）。級距有變時改這個檔。
-- 距離：機場座標（[airportsdata](https://pypi.org/project/airportsdata/)，MIT）＋ WGS-84 大圓距離，與 gcmap.com 相差最多約 2 英里；靠近級距邊界時頁面會提醒。
-- `data/avail.json` 是首份資料，讀不到 `data` 分支時才會用到。
+- 放票：[seats.aero](https://seats.aero) 的公開 MCP 介面。這是快取，可能已被訂走。各計畫的哩程與稅費直接用抓到的報價。
+- 維珍另外合併華航、東航、印尼鷹航放給 Flying Blue 的位子（要找維珍客服），點數用 `data/rules.json` 的級距表，整理自 [slightlysweets 的文章](https://slightlysweets.com/virginatlantic/)（2026-12）。
+- 距離：機場座標（[airportsdata](https://pypi.org/project/airportsdata/)，MIT）＋ WGS-84 大圓距離，與 gcmap.com 相差最多約 2 英里；靠近維珍級距邊界時頁面會提醒。
 
-網址可帶條件，例如 `#TPE-SGN-Y`、`#TPE+TSA-HND-J`。
+網址可帶條件，例如 `#TPE-SGN-Y-virginatlantic`、`#TPE-NRT-J-asiamiles`。
 
 ## 測試
 
