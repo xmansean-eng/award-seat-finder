@@ -1,19 +1,27 @@
 // 以假回應測試 scripts/fetch.mjs（不連網）
-import assert from "node:assert/strict"; import { readFile } from "node:fs/promises";
-const seen = []; let first = true;
-const f = (o, d, fl, op, prog, cabin, n = 4) => ({ flight_ref: fl + o + d, origin: o, destination: d, cabin, departs_at: "2027-01-05 08:10", stops: 0, flights: fl, miles_price: prog === "virginatlantic" ? 10000 : 15500, mileage_program: prog, operating_carriers: [op], minutes_old: 120, remaining_seats: n });
-globalThis.setTimeout = (g => (fn, ms) => g(fn, 0))(globalThis.setTimeout);
-globalThis.fetch = async (u, i) => {
-  const a = JSON.parse(i.body).params.arguments; seen.push(a);
-  if (first) { first = false; return new Response("busy", { status: 503 }); }
-  const p = a.programs[0], tw = a.origins.includes("TPE"), o = tw ? "TPE" : "KIX", d = tw ? "KIX" : "TPE";
-  let flights = [], has_more = false, next_offset = null;
-  if (a.cabin === "economy" && p === "flyingblue") flights = a.offset ? [f(o, d, "CI152", "CI", p, a.cabin)] : [f(o, d, "CI156", "CI", p, a.cabin, 9), f(o, d, "GK54", "GK", p, a.cabin), f(o, d, "KL210", "CI", p, a.cabin)], has_more = !a.offset, next_offset = a.offset ? null : 50;
-  if (a.cabin === "economy" && p === "virginatlantic") flights = [f(o, "HAN", "VN579", "VN", p, a.cabin, 3)];
-  return new Response(JSON.stringify({ result: { content: [], structuredContent: { flights, has_more, next_offset } } }), { status: 200 });
-};
-process.argv[2] = "/tmp/asf/avail.json"; await import("../scripts/fetch.mjs");
-const r = JSON.parse(await readFile("/tmp/asf/avail.json", "utf8")), fl = r.rows.map(x => x[4]);
-assert.deepEqual([...new Set(fl)].sort(), ["CI152", "CI156", "VN579"]);
-assert.ok(r.rows.some(x => x[0] === "KIX" && x[1] === "TPE")); assert.equal(r.rows.find(x => x[4] === "CI156")[6], 0); assert.equal(r.rows.find(x => x[4] === "VN579")[6], 10000);
-assert.ok(seen.every(a => a.max_stops === 0 && a.max_results === 50 && a.origins.length <= 100)); console.log("fetch ok");
+import assert from "node:assert/strict"; import { readFile, writeFile, rm, mkdir } from "node:fs/promises"; import { execFileSync } from "node:child_process";
+if (process.argv[2] !== "child") {
+  const D = "/tmp/asf-out", run = env => execFileSync(process.execPath, [new URL(import.meta.url).pathname, "child"], { env: { ...process.env, ...env }, encoding: "utf8" }), J = async f => JSON.parse(await readFile(`${D}/${f}.json`, "utf8"));
+  await rm(D, { recursive: true, force: true });
+  let o = run({ BUDGET: "750" }); let ix = await J("index"); assert.equal(Object.keys(ix.programs).length, 13, o);
+  let r = (await J("flyingblue")).rows; assert.ok(r.some(x => x[4] === "CI156") && r.some(x => x[4] === "KL9156")); assert.ok(!r.some(x => x[6] === 99999));
+  r = (await J("united")).rows.filter(x => x[0] === "TPE"); assert.deepEqual(r.map(x => [x[4], x[6]]), [["CI156", 12000], ["CI200", 15000]], JSON.stringify(r)); assert.ok(!r.some(x => x[9]));
+  assert.ok((await J("asiamiles")).rows.some(x => x[9] === 1 && x[4] === "CX1, CX2"));
+  o = run({}); assert.match(o, /完成 0，失敗 0，共查詢 0 次/);                                    // 都還新，不查
+  for (const k in ix.programs) ix.programs[k].updated = new Date(Date.now() - 864e5).toISOString(); ix.programs.united.calls = 190; await writeFile(`${D}/index.json`, JSON.stringify(ix));
+  o = run({ BUDGET: "200" }); assert.match(o, /united 留到下次/); assert.ok((await J("index")).programs.united.calls === 190);
+  o = run({ PROGRAMS: "jal", FAIL: "429", BUDGET: "50" }).toString?.() ?? ""; 
+} else {
+  process.argv[2] = "/tmp/asf-out"; globalThis.setTimeout = (g => (fn, ms) => g(fn, 0))(globalThis.setTimeout); let n = 0;
+  globalThis.fetch = async (u, i) => {
+    if (process.env.FAIL) { process.exitCode = 0; process.exit = () => { }; return new Response("", { status: +process.env.FAIL }); }
+    if (!n++) return new Response("busy", { status: 503 });
+    const a = JSON.parse(i.body).params.arguments, p = a.programs[0], tw = a.origins.includes("TPE"), o = tw ? "TPE" : "KIX", d = tw ? "KIX" : "TPE";
+    const f = (fl, op, m, dep, stops = 0) => ({ flight_ref: fl, origin: o, destination: d, cabin: a.cabin, departs_at: "2027-01-05 " + dep, stops, flights: fl, miles_price: m, mileage_program: p, operating_carriers: op, minutes_old: 120, remaining_seats: 4, taxes: "$22.70 USD", duration_minutes: 150 });
+    let flights = [], has_more = false, next_offset = null;
+    if (a.cabin === "economy") { flights = a.offset ? [f("CI200", ["CI"], 15000, "12:00")] : [f("CI156", ["CI"], 12000, "08:10"), f("KL9156", ["CI"], 13000, "08:10"), f("CX1, CX2", ["CX"], 9000, "09:00", 1)]; has_more = !a.offset; next_offset = a.offset ? null : 50; }
+    return new Response(JSON.stringify({ result: { content: [], structuredContent: { flights, has_more, next_offset } } }), { status: 200 });
+  };
+  await import("../scripts/fetch.mjs");
+}
+if (process.argv[2] !== "/tmp/asf-out") console.log("fetch ok");

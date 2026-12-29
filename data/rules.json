@@ -150,6 +150,9 @@
    "SYD",
    "MEL",
    "AKL"
+  ],
+  "香港": [
+   "HKG"
   ]
  },
  "origins": [
@@ -157,5 +160,151 @@
   "TSA",
   "KHH",
   "RMQ"
- ]
+ ],
+ "programs": [
+  {
+   "id": "virginatlantic",
+   "name": "維珍 Flying Club",
+   "ally": "天合聯盟 SkyTeam",
+   "stops": 0,
+   "every": 7
+  },
+  {
+   "id": "flyingblue",
+   "name": "法荷航 Flying Blue",
+   "ally": "天合聯盟 SkyTeam",
+   "stops": 0,
+   "every": 7
+  },
+  {
+   "id": "delta",
+   "name": "達美 SkyMiles",
+   "ally": "天合聯盟 SkyTeam",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "asiamiles",
+   "name": "國泰 亞洲萬里通",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 1,
+   "every": 7
+  },
+  {
+   "id": "jal",
+   "name": "日航 JAL Mileage Bank",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 1,
+   "every": 22
+  },
+  {
+   "id": "alaska",
+   "name": "阿拉斯加 Atmos Rewards",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "american",
+   "name": "美國航空 AAdvantage",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "qantas",
+   "name": "澳航 Frequent Flyer",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "qatar",
+   "name": "卡達 Privilege Club",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 1,
+   "every": 22
+  },
+  {
+   "id": "finnair",
+   "name": "芬航 Finnair Plus",
+   "ally": "寰宇一家 Oneworld",
+   "stops": 1,
+   "every": 22
+  },
+  {
+   "id": "aeroplan",
+   "name": "加航 Aeroplan",
+   "ally": "星空聯盟 Star Alliance",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "united",
+   "name": "聯航 MileagePlus",
+   "ally": "星空聯盟 Star Alliance",
+   "stops": 0,
+   "every": 22
+  },
+  {
+   "id": "lifemiles",
+   "name": "哥倫比亞航空 LifeMiles",
+   "ally": "星空聯盟 Star Alliance",
+   "stops": 0,
+   "every": 22
+  }
+ ],
+ "airlines": {
+  "CI": "華航",
+  "AE": "華信",
+  "BR": "長榮",
+  "B7": "立榮",
+  "JX": "星宇",
+  "IT": "台灣虎航",
+  "NH": "全日空",
+  "JL": "日航",
+  "MM": "樂桃",
+  "GK": "捷星日本",
+  "NQ": "日本貨航",
+  "OZ": "韓亞",
+  "KE": "大韓",
+  "LJ": "真航空",
+  "CX": "國泰",
+  "UO": "香港快運",
+  "HX": "香港航空",
+  "SQ": "新航",
+  "TR": "酷航",
+  "TG": "泰航",
+  "VN": "越航",
+  "VJ": "越捷",
+  "MH": "馬航",
+  "OD": "峇迪",
+  "PR": "菲航",
+  "GA": "印尼鷹航",
+  "3K": "捷星亞洲",
+  "JQ": "捷星",
+  "QF": "澳航",
+  "NZ": "紐航",
+  "UA": "聯航",
+  "AA": "美航",
+  "DL": "達美",
+  "AS": "阿拉斯加",
+  "HA": "夏威夷",
+  "AC": "加航",
+  "QR": "卡達",
+  "EK": "阿聯酋",
+  "EY": "阿提哈德",
+  "TK": "土航",
+  "AY": "芬航",
+  "BA": "英航",
+  "KL": "荷航",
+  "AF": "法航",
+  "LH": "漢莎",
+  "OS": "奧航",
+  "LX": "瑞航",
+  "MU": "東航",
+  "CZ": "南航",
+  "CA": "國航",
+  "MF": "廈航"
+ }
 }

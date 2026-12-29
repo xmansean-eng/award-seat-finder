@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "23 */4 * * *"
   workflow_dispatch:
+    inputs:
+      programs:
+        description: "要更新的計畫（逗號分隔，留空只更新過期的）"
+        default: "virginatlantic,flyingblue,asiamiles"
   push:
     branches: [main]
     paths: ["scripts/**", "data/rules.json", ".github/workflows/update.yml"]
@@ -14,18 +18,26 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/fetch.mjs out/avail.json
+      - name: 取回上一份資料
+        run: |
+          git fetch -q --depth 1 origin data && mkdir -p out && git archive FETCH_HEAD | tar -x -C out || true
+          rm -f out/avail.json
+      - name: 抓資料
+        run: node scripts/fetch.mjs out
+        env:
+          PROGRAMS: ${{ inputs.programs }}
+          BUDGET: ${{ github.event_name == 'push' && '750' || '200' }}
       # 只保留最新一份：以單一 commit 覆蓋 data 分支，不會讓 main 的歷史變長
       - name: 發布到 data 分支
         run: |
           cd out
           git init -q -b data
-          git add avail.json
+          git add index.json *.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "放票資料 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
         env:
