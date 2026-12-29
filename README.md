@@ -4,7 +4,7 @@
 
 | 聯盟 | 哩程計畫 |
 |---|---|
-| 天合聯盟 SkyTeam | 維珍 Flying Club、法荷航 Flying Blue、達美 SkyMiles |
+| 天合聯盟 SkyTeam | 華航 華夏哩程、維珍 Flying Club、法荷航 Flying Blue、達美 SkyMiles |
 | 寰宇一家 Oneworld | 國泰 亞洲萬里通、日航 JMB、阿拉斯加 Atmos Rewards、美航 AAdvantage、澳航、卡達、芬航 |
 | 星空聯盟 Star Alliance | 加航 Aeroplan、聯航 MileagePlus、LifeMiles |
 
@@ -29,6 +29,7 @@
 ## 資料與計算
 
 - 放票：[seats.aero](https://seats.aero) 的公開 MCP 介面。這是快取，可能已被訂走。各計畫的哩程與稅費直接用抓到的報價。
+- 華夏哩程：seats.aero 沒有這個計畫。哩程用[華航官網](https://www.china-airlines.com/tw/zh/member/miles/redeem/reward-ticket)的三級兌換表（`data/rules.json` 的 `dynasty`，2026-12-29 核對；亞洲分區名單來自 [slightlysweets](https://slightlysweets.com/chinaairlines/)），位子則合併法荷航、達美、澳航看得到的華航直飛班機。華夏會員實際能換的可能不同。
 - 維珍另外合併華航、東航、印尼鷹航放給 Flying Blue 的位子（要找維珍客服），點數用 `data/rules.json` 的級距表，整理自 [slightlysweets 的文章](https://slightlysweets.com/virginatlantic/)（2026-12）。
 - 距離：機場座標（[airportsdata](https://pypi.org/project/airportsdata/)，MIT）＋ WGS-84 大圓距離，與 gcmap.com 相差最多約 2 英里；靠近維珍級距邊界時頁面會提醒。
 

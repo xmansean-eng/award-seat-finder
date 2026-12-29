@@ -150,7 +150,7 @@ a{color:var(--accd)}
   <section class="note">
     <h2 id="nh"></h2>
     <ul id="nl"></ul>
-    <p>放票資料來自 <a href="https://seats.aero">seats.aero</a>，這是快取，可能已被訂走，訂位前請到各計畫官網確認。只有 60 天內出發的航班。維珍、法荷航與亞洲萬里通一天更新三次左右，其他計畫一天一次。想馬上更新，可到 <a href="https://github.com/xmansean-eng/award-seat-finder/actions/workflows/update.yml">GitHub</a> 按 Run workflow。</p>
+    <p>放票資料來自 <a href="https://seats.aero">seats.aero</a>，這是快取，可能已被訂走，訂位前請到各計畫官網確認。只有 60 天內出發的航班。維珍、法荷航、華航與亞洲萬里通一天更新三次左右，其他計畫一天一次。想馬上更新，可到 <a href="https://github.com/xmansean-eng/award-seat-finder/actions/workflows/update.yml">GitHub</a> 按 Run workflow。</p>
     <p id="upd"></p>
   </section>
 </main>
@@ -176,6 +176,7 @@ function dests(){return R.regions[st.to]||[st.to]}
 function isReg(){return !!R.regions[st.to]}
 function prog(){return R.programs.find(function(p){return p.id===st.prog})}
 function isV(){return st.prog==="virginatlantic"}
+function isC(){return st.prog==="chinaairlines"}
 function unit(){return isV()?"點":"哩"}
 function low(l){return l.reduce(function(a,x){return x.p<a?x.p:a},Infinity)}
 
@@ -195,6 +196,17 @@ function miles(x,y){
 }
 function tier(m){return R.tiers.find(function(t){return m<=t[0]})}
 function pts(o,d,cab){var m=miles(o,d),t=m?tier(m):null;return t?t[CAB[cab][1]]:null}
+/* 華夏哩程：官網三級兌換表，單程；回傳 [充足, 有限, 稀少/候補] */
+function dyn(o,d,cab){
+  var Y=R.dynasty,co=A[o]&&A[o][3],cd=A[d]&&A[d][3],as=function(c){return Y.asia.indexOf(c)>=0},k="";
+  if(!co||!cd||co===cd)return null;
+  if(as(co)&&as(cd)){var x=co==="TW"?d:cd==="TW"?o:"";k=!x?"a3":Y.zone1.indexOf(x)>=0?"a1":Y.zone3.indexOf(x)>=0?"a3":"a2"}
+  else if(as(co)||as(cd)){var f=as(co)?d:o,c=A[f][3];k=Y.newyork.indexOf(f)>=0?"newyork":["europe","america","oceania"].find(function(z){return Y[z].indexOf(c)>=0})}
+  return k?Y.chart[k][CAB[cab][1]-1]:null;
+}
+/* 有固定兌換表的計畫：維珍、華夏 */
+function chart(o,d,cab){if(isV())return pts(o,d,cab);if(isC()){var t=dyn(o,d,cab);return t?t[0]:null}return null}
+function fixed(){return isV()||isC()}
 function edge(m){var t=R.tiers.find(function(t){return Math.abs(m-t[0])<=10});return t?t[0]:0}
 
 function seg(el,opts,cur,on){
@@ -216,11 +228,11 @@ function pass(){
     h='<div class="route">'+left+'<span></span><div class="r"><div class="n c sm" style="font-size:30px">'+esc(st.to)+"</div><small>"+dests().length+" 個城市</small></div></div>";
   }else{
     var m=miles(o[0],st.to),oth=Object.keys(CAB).filter(function(k){return k!==st.cab}),e=0,f="",p;
-    if(isV()){p=pts(o[0],st.to,st.cab);e=edge(m)}
+    if(fixed()){p=chart(o[0],st.to,st.cab);if(isV())e=edge(m)}
     else if(DB){var all=pickRows(),best=function(k){return low(all.filter(function(x){return x.cab===k}))};p=best(st.cab)}
-    var val=function(k){return isV()?pts(o[0],st.to,k):best(k)},other=DB||isV()?oth.filter(function(k){return isFinite(val(k))&&val(k)}).map(function(k){return CAB[k][0]+" "+num(val(k))}).join("、"):"";
-    if(p&&isFinite(p))f='<div class="big"><strong class="n">'+num(p)+"</strong><span>"+unit()+"　"+c[0]+"單程"+(isV()?"":"最低")+"</span></div>"+(other?"<p>"+other+"</p>":"");
-    else f='<p style="margin-top:0">'+(!DB&&!isV()?"載入中…":isV()?"算不出這條航線的距離。":"這段期間"+c[0]+"沒有位子，無法顯示所需哩程。")+"</p>"+(other?"<p>"+other+"</p>":"");
+    var val=function(k){return fixed()?chart(o[0],st.to,k):best(k)},up=isC()?" 起":"",t3=isC()?dyn(o[0],st.to,st.cab):null,other=DB||fixed()?oth.filter(function(k){return isFinite(val(k))&&val(k)}).map(function(k){return CAB[k][0]+" "+num(val(k))+up}).join("、"):"";
+    if(p&&isFinite(p))f='<div class="big"><strong class="n">'+num(p)+"</strong><span>"+unit()+"　"+c[0]+"單程"+(isV()?"":isC()?"起":"最低")+"</span></div>"+(t3?"<p>充足 "+num(t3[0])+"、有限 "+num(t3[1])+"、稀少或候補 "+num(t3[2])+"</p>":"")+(other?"<p>"+other+"</p>":"");
+    else f='<p style="margin-top:0">'+(!DB&&!fixed()?"載入中…":isV()?"算不出這條航線的距離。":isC()?"華航的兌換表沒有這條航線的"+c[0]+"。":"這段期間"+c[0]+"沒有位子，無法顯示所需哩程。")+"</p>"+(other?"<p>"+other+"</p>":"");
     if(m)f+='<p style="margin-top:2px">距離 '+num(m)+" 英里</p>";
     if(e)f+='<p class="warn">很靠近 '+num(e)+" 英里的級距邊界，實際點數請向維珍確認。</p>";
     h='<div class="route">'+left+'<button type="button" id="swap" aria-label="對調出發地與目的地"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13M12.500 3.500 16 7M17 13H4M7.500 9.500 4 13l3.500 3.500"/></svg></button><div class="r"><div class="n c">'+esc(st.to)+"</div><small>"+esc(nm(st.to))+'</small></div></div><div class="perf"></div><div class="fare">'+f+"</div>";
@@ -259,6 +271,8 @@ function phoneRows(db){
 function loadProg(id){
   if(!DBS[id]){
     var one=function(k){return get(LIVE+k+".json")};
+    if(id==="chinaairlines")DBS[id]=one(id).then(function(x){return{updated:x.updated,to:x.to,rows:x.rows.map(toRow).map(function(r){var t=dyn(r.o,r.d,r.cab);r.p=t?t[0]:0;r.hi=t?t[2]:0;return r}).filter(function(r){return r.p})}});
+    else
     DBS[id]=(id==="virginatlantic"?Promise.all([one(id),one("flyingblue").catch(function(){return null})]).then(function(x){
       return{updated:x[0].updated,to:x[0].to,rows:x[0].rows.map(toRow).concat(x[1]?phoneRows(x[1]):[])}}):one(id).then(function(x){return{updated:x.updated,to:x.to,rows:x.rows.map(toRow)}}));
     DBS[id].catch(function(){delete DBS[id]});
@@ -274,7 +288,7 @@ function msg(t,c,extra){return '<div class="msg '+(c||"")+'"><p>'+t+"</p>"+(extr
 
 var G={};
 function flight(x){
-  var air=R.airlines[x.al]||"",right=x.phone?"找維珍客服":isV()?"維珍有位":x.tax?"稅 "+esc(x.tax.replace(/ USD$/,"").replace(/^\$/,"US$")):"";
+  var air=R.airlines[x.al]||"",right=x.hi?"最高 "+num(x.hi):x.phone?"找維珍客服":isV()?"維珍有位":x.tax?"稅 "+esc(x.tax.replace(/ USD$/,"").replace(/^\$/,"US$")):"";
   return '<div class="fl"><span class="n">'+esc(air?air+" ":"")+esc(x.fn)+(oris().length>1?" · "+esc(x.o):"")+(x.dep?" · "+esc(x.dep):"")+'</span><span class="n p">'+num(x.p)+'</span><span class="s"><span class="seat'+(x.seats?x.seats<3?" low":"":" na")+'">'+(x.seats?"剩 "+x.seats+(x.seats>=9?"+":"")+" 位":"位數未提供")+"</span> "+(x.stops?"轉 "+x.stops+" 次"+(x.dur?"，"+Math.floor(x.dur/60)+" 時 "+x.dur%60+" 分":"")+" ":"")+esc(ago(x.at))+'</span><span class="h">'+right+"</span></div>";
 }
 function days(l){
@@ -302,18 +316,18 @@ function results(){
     var n={};G[d].forEach(function(x){n[x.date]=1});
     return '<details class="dest" data-d="'+esc(d)+'"'+(isReg()?"":" open")+'><summary><b>'+esc(nm(d))+" "+esc(d)+"</b><em>"+Object.keys(n).length+' 天有位</em><span class="n">'+num(lo[d])+"</span><i></i></summary><div>"+(isReg()?"":days(G[d]))+"</div></details>"}).join("");
   if(isReg()){
-    var no=dests().filter(function(d){return!G[d]}).map(function(d){return[d,isV()?pts(oris()[0],d,st.cab):0]}).sort(function(a,b){return a[1]-b[1]});
-    if(no.length)h+='<div class="rh"><h2>這段期間沒有位子</h2><span>'+(isV()?"單程點數":"")+'</span></div><ul class="plist">'+no.map(function(x){return '<li><button type="button" data-to="'+x[0]+'"><span>'+esc(nm(x[0]))+'</span><span class="n">'+(x[1]?num(x[1]):"")+"</span></button></li>"}).join("")+"</ul>";
+    var no=dests().filter(function(d){return!G[d]}).map(function(d){return[d,fixed()?chart(oris()[0],d,st.cab)||0:0]}).sort(function(a,b){return a[1]-b[1]});
+    if(no.length)h+='<div class="rh"><h2>這段期間沒有位子</h2><span>'+(isV()?"單程點數":isC()?"單程哩程起":"")+'</span></div><ul class="plist">'+no.map(function(x){return '<li><button type="button" data-to="'+x[0]+'"><span>'+esc(nm(x[0]))+'</span><span class="n">'+(x[1]?num(x[1]):"")+"</span></button></li>"}).join("")+"</ul>";
   }
   $("out").innerHTML=h;
 }
 /* 區域查詢資料多，展開時才畫 */
 $("out").addEventListener("toggle",function(e){var t=e.target;if(t.classList.contains("dest")&&t.open){var b=t.lastElementChild;if(!b.firstChild)b.innerHTML=days(G[t.getAttribute("data-d")]||[])}},true);
 function notes(){
-  var p=prog(),L=isV()?['單程、每人，稅費另計。用機場間大圓距離對照<a href="'+esc(R.source)+'">維珍兌換華航與天合聯盟的級距表</a>。','「維珍有位」是維珍本身查得到，點數直接用維珍的報價，可在維珍官網訂。','「找維珍客服」是華航、東航或印尼鷹航放給 Flying Blue 的位子，維珍官網查不到，要請客服確認。']:
+  var p=prog(),L=isV()?['單程、每人，稅費另計。用機場間大圓距離對照<a href="'+esc(R.source)+'">維珍兌換華航與天合聯盟的級距表</a>。','「維珍有位」是維珍本身查得到，點數直接用維珍的報價，可在維珍官網訂。','「找維珍客服」是華航、東航或印尼鷹航放給 Flying Blue 的位子，維珍官網查不到，要請客服確認。']:isC()?['單程、每人，稅費另計，是<a href="'+esc(R.dynasty.source)+'">華航官網兌換表</a>來回標準的一半（'+esc(R.dynasty.checked)+' 核對）。',"華航依機位多寡分充足、有限、稀少三級收哩程，這裡查不到每班是哪一級，所以列出最低與最高。","位子是華航放給法荷航、達美與澳航哩程計畫的，華夏會員能換的可能更多或不同，請以華航官網會員專區為準。透過分公司開票一律以最高級計算。"]:
     ["單程、每人的哩程與稅費，都是 seats.aero 從「"+esc(p.name)+"」抓到的報價。","大數字是所選期間內的最低哩程；同一天有多班時，先列最便宜的。"];
   L.push(p.stops?"直飛班次少，所以也列出轉機 1 次的行程。":"只列直飛。");
-  $("nh").textContent=isV()?"點數怎麼算":"哩程怎麼來";$("nl").innerHTML=L.map(function(x){return "<li>"+x+"</li>"}).join("");
+  $("nh").textContent=fixed()?"點數怎麼算":"哩程怎麼來";$("nl").innerHTML=L.map(function(x){return "<li>"+x+"</li>"}).join("");
 }
 /* 狀態 */
 function save(){store("asf-st",JSON.stringify({prog:st.prog,from:st.from,to:st.to,cab:st.cab,pax:st.pax}));try{history.replaceState(null,"","#"+[st.from.replace(",","+"),encodeURIComponent(st.to),st.cab,st.prog].join("-"))}catch(e){}}
@@ -348,7 +362,7 @@ Promise.all([get("data/airports.json"),get("data/rules.json"),get(LIVE+"index.js
   $("pax").innerHTML=[1,2,3,4,5,6,7,8].map(function(n){return '<option value="'+n+'">'+(n===1?"1 個以上":n+" 個以上")+"</option>"}).join("");
   try{var s=JSON.parse(store("asf-st")||"{}");if(s.from&&valid(s.from,s.to,s.cab)){st.from=s.from;st.to=s.to;st.cab=s.cab;if(hasP(s.prog))st.prog=s.prog;if(+s.pax>=1&&+s.pax<=8)st.pax=+s.pax}}catch(e){}
   st.d1=today();st.auto=true;fromHash();changed();
-  window.asf={miles:miles,pts:pts};
+  window.asf={miles:miles,pts:pts,dyn:dyn};
 }).catch(function(e){$("main").innerHTML='<div class="pass" style="padding:20px">資料載入失敗（'+esc(e.message)+"），請重新整理。</div>"});
 })();
 </script>

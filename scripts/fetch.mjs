@@ -66,7 +66,7 @@ await mkdir(dir, { recursive: true });
 let index = { programs: {} };
 try { index = JSON.parse(await readFile(join(dir, "index.json"), "utf8")); } catch { }
 const age = p => index.programs[p.id] ? (Date.now() - Date.parse(index.programs[p.id].updated)) / 36e5 : 1e9;
-const todo = rules.programs.filter(p => only.length ? only.includes(p.id) : age(p) >= p.every).sort((a, b) => a.every - b.every || age(b) - age(a));
+const todo = rules.programs.filter(p => !p.from).filter(p => only.length ? only.includes(p.id) : age(p) >= p.every).sort((a, b) => a.every - b.every || age(b) - age(a));
 let ok = 0, bad = 0;
 for (const p of todo) {
   const need = (index.programs[p.id] || {}).calls || 0;
@@ -82,6 +82,25 @@ for (const p of todo) {
     bad++; console.log(`::warning::${p.id} 失敗：${e.message}`);
     if (e.stop) break;
   }
+}
+/* 華航自己的計畫不在 seats.aero 裡：合併其他計畫看得到的華航直飛位子。哩程留 0，由網頁套官網級距 */
+const read = async id => { try { return JSON.parse(await readFile(join(dir, id + ".json"), "utf8")); } catch { return null; } };
+for (const p of rules.programs.filter(p => p.from)) {
+  const best = new Map(), src = (await Promise.all(p.from.map(async id => [id, await read(id)]))).filter(x => x[1]);
+  if (!src.length) continue;
+  for (const [, d] of src) for (const r of d.rows) {
+    if (r[9] || !/^CI\d/.test(r[4]) || r[12] !== "CI" || r[2] < day(0)) continue;
+    const far = [r[0], r[1]].some(c => ["歐洲", "北美", "澳紐"].some(k => rules.regions[k].includes(c)));
+    if (r[3] === "W" && !far) continue; // 區域線的「豪經」是其他計畫的分類，華航沒有這個艙位
+    const k = [r[0], r[1], r[2], r[3], r[8]].join("|"), b = best.get(k), row = [...r]; row[6] = 0; row[11] = "";
+    if (!b || r[7] > b[7] || (r[7] === b[7] && r[5] > b[5])) best.set(k, row); // 以最近抓到的為準
+  }
+  const rows = [...best.values()].sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[8] < b[8] ? -1 : 1);
+  const updated = src.map(x => x[1].updated).sort().pop();
+  await writeFile(join(dir, p.id + ".json"), JSON.stringify({ updated, from: day(0), to: src.map(x => x[1].to).sort().pop(), rows }));
+  index.programs[p.id] = { updated, rows: rows.length, calls: 0 };
+  await writeFile(join(dir, "index.json"), JSON.stringify(index));
+  console.log(`${p.id} ${rows.length} 筆（由 ${src.map(x => x[0]).join("、")} 合併）`);
 }
 console.log(`完成 ${ok}，失敗 ${bad}，共查詢 ${calls} 次`);
 if (bad && !ok) process.exit(1);

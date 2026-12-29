@@ -3,7 +3,8 @@ import assert from "node:assert/strict"; import { readFile, writeFile, rm, mkdir
 if (process.argv[2] !== "child") {
   const D = "/tmp/asf-out", run = env => execFileSync(process.execPath, [new URL(import.meta.url).pathname, "child"], { env: { ...process.env, ...env }, encoding: "utf8" }), J = async f => JSON.parse(await readFile(`${D}/${f}.json`, "utf8"));
   await rm(D, { recursive: true, force: true });
-  let o = run({ BUDGET: "750" }); let ix = await J("index"); assert.equal(Object.keys(ix.programs).length, 13, o);
+  let o = run({ BUDGET: "750" }); let ix = await J("index"); assert.equal(Object.keys(ix.programs).length, 14, o);
+  let c = (await J("chinaairlines")).rows.filter(x => x[0] === "TPE"); assert.deepEqual(c.map(x => [x[4], x[6]]), [["CI156", 0], ["CI200", 0]], JSON.stringify(c)); assert.match(o, /共查詢 1\d\d 次/);
   let r = (await J("flyingblue")).rows; assert.ok(r.some(x => x[4] === "CI156") && r.some(x => x[4] === "KL9156")); assert.ok(!r.some(x => x[6] === 99999));
   r = (await J("united")).rows.filter(x => x[0] === "TPE"); assert.deepEqual(r.map(x => [x[4], x[6]]), [["CI156", 12000], ["CI200", 15000]], JSON.stringify(r)); assert.ok(!r.some(x => x[9]));
   assert.ok((await J("asiamiles")).rows.some(x => x[9] === 1 && x[4] === "CX1, CX2"));
